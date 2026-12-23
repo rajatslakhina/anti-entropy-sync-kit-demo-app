@@ -37,7 +37,7 @@ Each scenario starts from a fresh server with the synthetic corpus (400 articles
 1. `git clone https://github.com/rajatslakhina/anti-entropy-sync-kit-demo-app.git`
 2. Open `Demo.xcodeproj` in Xcode 16 or later. Xcode resolves AntiEntropySync from GitHub.
 3. Select the **Demo** scheme and an iPhone Simulator running iOS 17 or later (the app is iPhone-only; it has been run on iOS 27.3), then Build & Run.
-4. To start a different scenario, add `-scenario tamper` (or `churn`, `budget`, `firstSync`) under Product › Scheme › Edit Scheme › Run › Arguments, or use the buttons at the bottom of the screen.
+4. To start a different scenario, add `-scenario tamper` (or `churn`, `budget`, `firstSync`) under Product › Scheme › Edit Scheme › Run › Arguments, or pick one from the **Scenarios** menu at the bottom of the screen.
 
 `Demo/DemoApp.swift` owns the configuration: the tree shape the server and replica share, the request and per-pass limits, and the sample corpus. The console view and the fault-injecting source come from the package's `AntiEntropySyncUI` product.
 
