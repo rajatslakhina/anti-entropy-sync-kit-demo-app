@@ -10,7 +10,7 @@ This is the runnable companion to [AntiEntropySync](https://github.com/rajatslak
 
 ## Why this matters
 
-An app that searches or answers questions on the device needs a local copy of its knowledge base and the embeddings that go with it. That copy goes stale every time the server edits, deletes or re-embeds a chunk. Downloading it all again costs the whole corpus. A server-side change log with a cursor per device costs the server a log and tombstones it keeps until it compacts them, after which a device that was offline has to start again from nothing. Anti-entropy costs neither: the phone and the server compare a tree of hashes from the top down and exchange only what differs. Every answer is checked against one trusted root hash, so the hashes and payloads can come from a CDN without being trusted.
+An app that searches or answers questions on the device needs a local copy of its knowledge base and the embeddings that go with it. That copy goes stale every time the server edits, deletes or re-embeds a chunk. Downloading it all again costs the whole corpus. A server-side change log with a cursor per device costs the server a log and tombstones it keeps until it compacts them, after which a device that was offline has to start again from nothing. Anti-entropy costs neither: the phone and the server compare a tree of hashes from the top down and exchange only what differs. Every answer is checked against one trusted root hash, so the hashes and payloads can come from a CDN without being trusted for integrity. (A CDN can still read them; the library's README covers confidentiality.)
 
 ## What you see
 
@@ -22,7 +22,7 @@ Each scenario starts from a fresh server with the synthetic corpus (400 articles
 |---|---|
 | `reembed` (default) | The second pass converges: 6 requests, 13 fetched, 2 deleted, 21.2 KB. |
 | `tamper` | A bad cache flips one byte in a payload. The pass stops with an integrity failure, and nothing from that batch is applied. The deletes (from listings already verified against the root) were applied, so the replica holds 3,998 records and one subtree shows blue. Until a pass converges, the replica mixes two snapshots, which is why an app should query it only after `.converged`. Tap **Sync** and a clean pass converges. |
-| `churn` | The server takes another write (article 99, chunk 0) while the pass is walking the tree. The pinned snapshot expires, and the pass starts over once and converges on the new snapshot: 8 requests including the one that failed, 14 fetched, 1 restart. The mid-pass write's subtree is never shown as orange, because it changed after the grid was drawn and was repaired in the same pass. |
+| `churn` | The server takes another write (article 99, chunk 0) while the pass is walking the tree. The pinned snapshot expires, and the pass starts over once and converges on the new snapshot: 8 requests including the one that failed, 14 fetched, 1 restart. The mid-pass write's subtree is shown grey (in sync), not blue: it differed only after the grid was drawn, and the same pass fetched it. |
 | `budget` | With a budget of 5 records per pass, the change takes several passes: `partial, 8 left`, then `partial, 3 left`. Tap **Sync** again to finish (the button uses the app's normal budget). |
 | `firstSync` | Only the first sync: 4,000 records, 73 requests. On an empty replica the walk is overhead, 2.6 MB against 2.3 MB of payloads. That trade-off is in the library's README. |
 
