@@ -2,7 +2,7 @@
 
 **An iPhone keeps a 4,000-chunk retrieval corpus in step with a server by comparing Merkle hashes. When the server re-embeds one article, the phone fetches 13 chunks and deletes 2, in 6 requests and 21.2 KB instead of a 2.3 MB re-download, and it refuses a chunk that a bad cache altered.**
 
-This is the runnable companion to [AntiEntropySync](https://github.com/rajatslakhina/anti-entropy-sync-kit), a Swift package for anti-entropy sync of an on-device replica. The app depends on the package by its GitHub URL, pinned to exactly one release (`exactVersion` 1.0.0, with the resolved version committed in `Package.resolved`), never a local path or a branch. The pin is exact because the app also uses the package's `AntiEntropySyncUI` demo product, which is outside its semantic-versioning promise.
+This is the runnable companion to [AntiEntropySync](https://github.com/rajatslakhina/anti-entropy-sync-kit), a Swift package for anti-entropy sync of an on-device replica. The app depends on the package by its GitHub URL, pinned to exactly one release (`exactVersion` 1.0.1, with the resolved version committed in `Package.resolved`), never a local path or a branch. The pin is exact because the app also uses the package's `AntiEntropySyncUI` demo product, which is outside its semantic-versioning promise.
 
 <p align="center">
   <img src="Demo/Screenshots/reembed.png" width="300" alt="Re-embed scenario: server and replica roots match; 14 blue subtrees were repaired; the last pass converged in 6 requests, fetched 13 of 4,001 records, 21.2 KB against a 2.3 MB full re-download.">
@@ -39,12 +39,14 @@ Each scenario starts from a fresh server with the synthetic corpus (400 articles
 3. Select the **Demo** scheme and an iPhone Simulator running iOS 17 or later (the app is iPhone-only; it has been run on iOS 27.3), then Build & Run.
 4. To start a different scenario, add `-scenario tamper` (or `churn`, `budget`, `firstSync`) under Product › Scheme › Edit Scheme › Run › Arguments, or pick one from the **Scenarios** menu at the bottom of the screen. The menu, **Sync** and **Change server** call the same model methods (`run`, `sync`, `changeServer`) that the launch arguments trigger; the verification script below exercised those methods through launch arguments, not by tapping.
 
+5. To reproduce the verification below (bash on macOS; it creates and deletes its own simulator, needs the iOS 27.3 runtime and the iPhone 17 Pro device type unless you set `RUNTIME` and `DEVICE_TYPE` (see the script header), and deletes and recreates `build/`): `mkdir -p /tmp/ae-run && bash -c 'scripts/run-sim.sh . /tmp/ae-run 2>&1 | tee /tmp/ae-run/log.txt; echo "exit code: ${PIPESTATUS[0]}" | tee -a /tmp/ae-run/log.txt'`.
+
 `Demo/DemoApp.swift` owns the configuration: the tree shape the server and replica share, the request and per-pass limits, and the sample corpus. The console view and the fault-injecting source come from the package's `AntiEntropySyncUI` product.
 
 ## Verification
 
 - CI on every push to `main` selects Xcode 16, resolves the package from GitHub at the exact release recorded in the committed `Package.resolved` (and fails rather than rewrite it), and builds the app for `generic/platform=iOS Simulator` (see the [Actions tab](https://github.com/rajatslakhina/anti-entropy-sync-kit-demo-app/actions)). CI only compiles the app; it does not launch it.
-- The app was run on an iOS 27.3 Simulator (iPhone 17 Pro, created for the run and deleted afterwards) with AntiEntropySync 1.0.0 resolved from GitHub (`Package.resolved`: revision `fdaf90a`, the commit tagged v1.0.0). The script `run-sim.sh` launched each of the five scenarios, then four follow-ups that call the same model methods as the buttons (`tamper` then Sync, `budget` then Sync, Change server, Change server then Sync). Each time it waited for the app to write its finished marker, checked the process was still running (all nine were), and took a screenshot. The four in `Demo/Screenshots/` are byte-identical to that run's captures. The release notes quote the pass log.
+- __REMOTE_RUN__
 - It has not been run on a physical device.
 
 ## License
