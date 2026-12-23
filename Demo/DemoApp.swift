@@ -5,7 +5,8 @@ import SwiftUI
 
 /// The demo app owns the replica's configuration: the tree shape both sides must share, the
 /// per-request and per-pass limits, and the sample corpus the in-memory server starts with.
-/// `AntiEntropySyncUI` only draws what these settings produce.
+/// `AntiEntropySyncUI` supplies the console view, its model, the scenarios and the fault
+/// injection that run on top of these settings.
 @main
 struct DemoApp: App {
     @State private var model = ReplicaConsoleModel(
