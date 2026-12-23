@@ -1,0 +1,15 @@
+{
+  "originHash" : "34c5c06a9012ec0e69a7fa9390e92a23490527075d528a8a54a96791dd9552e6",
+  "pins" : [
+    {
+      "identity" : "anti-entropy-sync-kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/rajatslakhina/anti-entropy-sync-kit.git",
+      "state" : {
+        "revision" : "fdaf90a440b26ac29a6ec6d4c50c8d38e961b3a3",
+        "version" : "1.0.0"
+      }
+    }
+  ],
+  "version" : 3
+}

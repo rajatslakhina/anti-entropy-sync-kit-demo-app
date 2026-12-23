@@ -14,7 +14,7 @@ An app that searches or answers questions on the device needs a local copy of it
 
 ## What you see
 
-The grid shows the 256 subtrees one level above the buckets. Orange subtrees differ from the server; blue ones differed before the last pass and match now. Below it, the last pass's cost sits next to what a full re-download would cost.
+The grid shows the 256 subtrees one level above the buckets. Orange subtrees differ from the server; blue ones differed when the server last changed and match now (so after several passes, blue counts everything those passes repaired). Below it, the last pass's cost sits next to what a full re-download would cost.
 
 Each scenario starts from a fresh server with the synthetic corpus (400 articles × 10 chunks; generated text and random bytes standing in for embedding vectors, not a real model's output). The replica first syncs from empty, then the server makes one change: article 42 re-embedded with `embed-v2` (10 chunks), chunks 3 and 4 of article 7 deleted, 3 new chunks added to article 7.
 
@@ -23,7 +23,7 @@ Each scenario starts from a fresh server with the synthetic corpus (400 articles
 | `reembed` (default) | The second pass converges: 6 requests, 13 fetched, 2 deleted, 21.2 KB. |
 | `tamper` | A bad cache flips one byte in a payload. The pass stops with an integrity failure, and nothing from that batch is applied. The deletes (from listings already verified against the root) were applied, so the replica holds 3,998 records and one subtree shows blue. Until a pass converges, the replica mixes two snapshots, which is why an app should query it only after `.converged`. Tap **Sync** and a clean pass converges. |
 | `churn` | The server takes another write (article 99, chunk 0) while the pass is walking the tree. The pinned snapshot expires, and the pass starts over once and converges on the new snapshot: 8 requests including the one that failed, 14 fetched, 1 restart. The mid-pass write's subtree is shown grey (in sync), not blue: it differed only after the grid was drawn, and the same pass fetched it. |
-| `budget` | With a budget of 5 records per pass, the change takes several passes: `partial, 8 left`, then `partial, 3 left`. Tap **Sync** again to finish (the button uses the app's normal budget). |
+| `budget` | With a budget of 5 records per pass, the change takes several passes: `partial, 8 left`, then `partial, 3 left`. Tap **Sync** to finish (the button uses the app's normal budget). |
 | `firstSync` | Only the first sync: 4,000 records, 73 requests. On an empty replica the walk is overhead, 2.6 MB against 2.3 MB of payloads. That trade-off is in the library's README. |
 
 **Change server** applies another revision of the change without syncing, so you can watch subtrees turn orange and then blue on **Sync**.
@@ -35,7 +35,7 @@ Each scenario starts from a fresh server with the synthetic corpus (400 articles
 ## How to run it
 
 1. `git clone https://github.com/rajatslakhina/anti-entropy-sync-kit-demo-app.git`
-2. Open `Demo.xcodeproj` in Xcode 16 or later. Xcode resolves AntiEntropySync from GitHub.
+2. Open `Demo.xcodeproj` in Xcode 16.4 or later (CI builds it with 16.4). Xcode resolves AntiEntropySync from GitHub.
 3. Select the **Demo** scheme and an iPhone Simulator running iOS 17 or later (the app is iPhone-only; it has been run on iOS 27.3), then Build & Run.
 4. To start a different scenario, add `-scenario tamper` (or `churn`, `budget`, `firstSync`) under Product › Scheme › Edit Scheme › Run › Arguments, or pick one from the **Scenarios** menu at the bottom of the screen. The menu, **Sync** and **Change server** call the same model methods (`run`, `sync`, `changeServer`) that the launch arguments trigger; the verification script below exercised those methods through launch arguments, not by tapping.
 

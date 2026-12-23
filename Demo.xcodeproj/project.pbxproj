@@ -111,7 +111,7 @@
 			);
 			mainGroup = A52700000000000000000002;
 			packageReferences = (
-				A52700000000000000000013 /* XCLocalSwiftPackageReference "../anti-entropy-sync-kit" */,
+				A52700000000000000000013 /* XCRemoteSwiftPackageReference "anti-entropy-sync-kit" */,
 			);
 			productRefGroup = A52700000000000000000003 /* Products */;
 			projectDirPath = "";
@@ -263,22 +263,26 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		A52700000000000000000013 /* XCLocalSwiftPackageReference "../anti-entropy-sync-kit" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = "../anti-entropy-sync-kit";
+/* Begin XCRemoteSwiftPackageReference section */
+		A52700000000000000000013 /* XCRemoteSwiftPackageReference "anti-entropy-sync-kit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/rajatslakhina/anti-entropy-sync-kit.git";
+			requirement = {
+				kind = exactVersion;
+				version = 1.0.0;
+			};
 		};
-/* End XCLocalSwiftPackageReference section */
+/* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		A52700000000000000000014 /* AntiEntropySync */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A52700000000000000000013 /* XCLocalSwiftPackageReference "../anti-entropy-sync-kit" */;
+			package = A52700000000000000000013 /* XCRemoteSwiftPackageReference "anti-entropy-sync-kit" */;
 			productName = AntiEntropySync;
 		};
 		A52700000000000000000015 /* AntiEntropySyncUI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A52700000000000000000013 /* XCLocalSwiftPackageReference "../anti-entropy-sync-kit" */;
+			package = A52700000000000000000013 /* XCRemoteSwiftPackageReference "anti-entropy-sync-kit" */;
 			productName = AntiEntropySyncUI;
 		};
 /* End XCSwiftPackageProductDependency section */
