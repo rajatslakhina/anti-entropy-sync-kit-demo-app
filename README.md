@@ -37,14 +37,14 @@ Each scenario starts from a fresh server with the synthetic corpus (400 articles
 1. `git clone https://github.com/rajatslakhina/anti-entropy-sync-kit-demo-app.git`
 2. Open `Demo.xcodeproj` in Xcode 16 or later. Xcode resolves AntiEntropySync from GitHub.
 3. Select the **Demo** scheme and an iPhone Simulator running iOS 17 or later (the app is iPhone-only; it has been run on iOS 27.3), then Build & Run.
-4. To start a different scenario, add `-scenario tamper` (or `churn`, `budget`, `firstSync`) under Product › Scheme › Edit Scheme › Run › Arguments, or pick one from the **Scenarios** menu at the bottom of the screen.
+4. To start a different scenario, add `-scenario tamper` (or `churn`, `budget`, `firstSync`) under Product › Scheme › Edit Scheme › Run › Arguments, or pick one from the **Scenarios** menu at the bottom of the screen. The menu, **Sync** and **Change server** call the same model methods (`run`, `sync`, `changeServer`) that the launch arguments trigger; the verification script below exercised those methods through launch arguments, not by tapping.
 
 `Demo/DemoApp.swift` owns the configuration: the tree shape the server and replica share, the request and per-pass limits, and the sample corpus. The console view and the fault-injecting source come from the package's `AntiEntropySyncUI` product.
 
 ## Verification
 
-- CI on every push to `main` resolves the package from GitHub at the pinned release and builds the app for `generic/platform=iOS Simulator` (see the [Actions tab](https://github.com/rajatslakhina/anti-entropy-sync-kit-demo-app/actions)). CI only compiles the app; it does not launch it.
-__REMOTE_RUN__
+- CI on every push to `main` selects Xcode 16, resolves the package from GitHub at the exact release recorded in the committed `Package.resolved` (and fails rather than rewrite it), and builds the app for `generic/platform=iOS Simulator` (see the [Actions tab](https://github.com/rajatslakhina/anti-entropy-sync-kit-demo-app/actions)). CI only compiles the app; it does not launch it.
+- __REMOTE_RUN__
 - It has not been run on a physical device.
 
 ## License

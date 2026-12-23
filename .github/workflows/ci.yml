@@ -24,14 +24,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Toolchain
-        run: xcodebuild -version && swift --version
-      # Proves the package resolves from its GitHub URL at the pinned release, not from a local
-      # path and not from whatever `main` is today.
+      # The README says Xcode 16 or later: build with Xcode 16 and fail if something else runs.
+      - name: Select Xcode 16
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.4.app
+          xcodebuild -version | head -1 | grep -q '^Xcode 16' || { xcodebuild -version; exit 1; }
+          xcodebuild -version && swift --version
+      # Proves the package resolves from its GitHub URL at the exact pinned release recorded in
+      # the committed Package.resolved (which CI may not rewrite), not from a local path and not
+      # from whatever `main` is today.
       - name: Resolve remote package
         run: |
           set -o pipefail
-          xcodebuild -resolvePackageDependencies -project Demo.xcodeproj -scheme Demo 2>&1 | tee "$RUNNER_TEMP/resolve.log"
+          xcodebuild -resolvePackageDependencies -project Demo.xcodeproj -scheme Demo -onlyUsePackageVersionsFromResolvedFile 2>&1 | tee "$RUNNER_TEMP/resolve.log"
       - name: Show resolved versions
         run: cat Demo.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
       # `generic/platform=iOS Simulator`, never a named device: a compile-only check needs no
@@ -40,6 +45,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build -project Demo.xcodeproj -scheme Demo \
+            -disableAutomaticPackageResolution \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log"
       - name: Keep the logs
