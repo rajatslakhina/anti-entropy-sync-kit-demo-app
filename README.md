@@ -46,7 +46,7 @@ Each scenario starts from a fresh server with the synthetic corpus (400 articles
 ## Verification
 
 - CI on every push to `main` selects Xcode 16, resolves the package from GitHub at the exact release recorded in the committed `Package.resolved` (and fails rather than rewrite it), and builds the app for `generic/platform=iOS Simulator` (see the [Actions tab](https://github.com/rajatslakhina/anti-entropy-sync-kit-demo-app/actions)). CI only compiles the app; it does not launch it.
-- __REMOTE_RUN__
+- The app was run on an iOS 27.3 Simulator (iPhone 17 Pro, created for the run and deleted afterwards) with AntiEntropySync 1.0.1 resolved from GitHub (`Package.resolved`: revision `691b26f`, which the v1.0.1 tag points at; the script checks both). `scripts/run-sim.sh` built commit `464c677` with the committed pin locked, launched each of the five scenarios, then four follow-ups that call the same model methods as the buttons (`tamper` then Sync, `budget` then Sync, Change server, Change server then Sync), waited for each finished marker, checked the process was still running (all nine were) and took a screenshot. The four in `Demo/Screenshots/` are byte-identical to that run's captures. The tagged commit differs from `464c677` only in this README. The release notes quote the pass log.
 - It has not been run on a physical device.
 
 ## License
